@@ -1,0 +1,40 @@
+[Subagent Task]: Build the make.fun entry for bounty "Astral Age Sprint: One Minute of Star Magic" (slug: u-gentle-panda-11-7394-astral-age-sprint-one-minute-cc1ccc1c, $2 pot, entries close 2026-12-11T02:00Z). Free bounty, already probed. You are the BUILDER subagent: build everything, create the GitHub repo, commit and push — but DO NOT bundle, check, or submit (the parent does that after you finish; your usage rows are attached by the parent).
+
+First read the kit rules: ~/workspace/makefun/kits/u-gentle-panda-11-7394-astral-age-sprint-one-minute-cc1ccc1c-kit/u-gentle-panda-11-7394-astral-age-sprint-one-minute-cc1ccc1c-kit/RULES.txt (especially "The task"). The requirements JSON is at /tmp/req_u-gentle-panda-11-7394-astral-age-sprint-one-minute-cc1ccc1c.json — read its how_to_submit.readme_template and repo_about for the exact README badge format and About settings.
+
+Work in ~/workspace/makefun/entries/u-gentle-panda-11-7394-astral-age-sprint-one-minute-cc1ccc1c/ (already created, empty). Environment: Python 3.12 with PIL 10.2.0 + numpy 1.26.4, ffmpeg 8.1.2, Node v24.22.1, gh logged in as tongsang199712-cyber.
+
+THE VIDEO (the whole point — the judge sees ONLY an 8-still sheet, so every still must be bold, readable at 248x441, and on-theme):
+- 60 seconds, vertical 1080x1920, H.264 + AAC audio, file video.mp4 at repo root, ≤100 MiB, committed as a plain file (NOT Git LFS).
+- 8 shots × 7.5 s, each visually distinct (stills are sampled mid-shot). 80s New Age space-magic fantasy: nebula skies, chrome geometry, glowing sigils, synth pads, ONE recurring original character — a hooded traveller with a glowing staff (drawn silhouette, never a real person, nothing borrowed from any property, no logos/brands).
+  1. (0–7.5s) OPENING HOOK: giant chrome synthwave sun rising over a glowing grid horizon, violet nebula sky, title "ASTRAL AGE" in chrome letters.
+  2. (7.5–15s) Hooded traveller silhouette on a crystal ridge under twin moons, staff glowing cyan.
+  3. (15–22.5s) Close-up: hooded face in shadow with two glowing eyes, rotating golden sigil ring around the staff tip.
+  4. (22.5–30s) Chrome pyramid floating above a mirror plain, reflecting nebula, orbiting shards.
+  5. (30–37.5s) Traveller stepping through a glowing portal ring of runes, light spill.
+  6. (37.5–45s) Nebula vortex close-up, swirling magenta/teal clouds, tumbling chrome dodecahedron.
+  7. (45–52.5s) Traveller reaching up toward a bright star, beam of light, rising particles.
+  8. (52.5–60s) FINALE: traveller small before the great sun + full mandala sigil in the sky.
+- Render procedurally: write render_video.py (numpy + PIL, vectorized; render frames at 720x1280, 24 fps = 1440 frames, then upscale to 1080x1920 with ffmpeg lanczos). Keep per-frame cost low (precompute star fields / nebula noise octaves, animate with cheap transforms). Use slow zooms/drifts, twinkling stars, rotating sigils, pulsing glows. No single-frame flashes: every still must be a frame of a shot that plays for seconds.
+- Audio: synthesize in numpy — ambient synth pad chord progression (e.g. Am9 – Fmaj7 – Cmaj9 – Gadd9, one chord per ~15 s) with slow attack/release, a gentle pentatonic arpeggio sparkle, and a low sine drone; 44.1 kHz stereo WAV, encoded to AAC by ffmpeg. No borrowed music.
+- Write render_video.py fresh IN THIS SESSION with the write/edit tools (the platform checks that the session shows the code being written and revised: after the first working render, VIEW keyframes.jpg yourself, find at least one real visual defect, and make at least one genuine edit fixing it before finalizing — do not fake this step).
+
+KEYFRAMES (exact commands from RULES.txt, run in the entry dir after video.mp4 exists):
+  D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 video.mp4)
+  for i in 0 1 2 3 4 5 6 7; do T=$(awk -v i=$i -v d="$D" 'BEGIN { printf "%.3f", (i + 0.5) * d / 8 }'); ffmpeg -v error -y -ss "$T" -i video.mp4 -frames:v 1 -vf "scale=248:441:force_original_aspect_ratio=decrease,pad=248:441:(ow-iw)/2:(oh-ih)/2:black" still-$i.png; done
+  ffmpeg -v error -y -i still-%d.png -vf "tile=4x2:padding=4:color=black" -frames:v 1 -q:v 3 keyframes.jpg
+  Verify keyframes.jpg is 1004x886 and ≤1 MiB (if over, redo the last command with -q:v 8). Do NOT commit still-*.png. Verify video with ffprobe: 1080x1920, H.264 video + AAC audio, duration 30–90 s.
+
+REPO FILES (all at repo root):
+- main.py — standard library ONLY, exactly one entrypoint (no main.ts): copy keyframes.jpg to os.environ.get('MAKEFUN_OUTPUT_DIR','/output')/entry.png and print that path (see RULES.txt example).
+- render_video.py — the generator source (also document the audio synthesis in it or a second file).
+- video.mp4, keyframes.jpg.
+- README.md — description + run instructions + the competition's 3 live make.fun badges verbatim from how_to_submit.readme_template (competition badge, rank.svg and reward.svg for owner tongsang199712-cyber / repo u-gentle-panda-11-7394-astral-age-sprint-one-minute-cc1ccc1c-entry, linking to https://make.fun/bounty/u-gentle-panda-11-7394-astral-age-sprint-one-minute-cc1ccc1c). No template placeholders left in URLs.
+- LICENSE — MIT (copyright tongsang199712-cyber).
+- .makefun/owner.json containing {"wallet": "5tnWSszxtMD6YjkcUQV5jjahgnzsLfnqGtsN4EtWJ46F"}.
+
+GITHUB: create public repo tongsang199712-cyber/u-gentle-panda-11-7394-astral-age-sprint-one-minute-cc1ccc1c-entry (gh repo create, public), commit everything, push, verify `git ls-remote origin HEAD` equals local HEAD. Set About: website https://make.fun/bounty/u-gentle-panda-11-7394-astral-age-sprint-one-minute-cc1ccc1c and topic `makefun` (gh repo edit). Repo must be created AFTER the competition opened (2026-12-07T08:33:30Z) — it is now, so create it fresh.
+
+DO NOT: run bundle/check/submit, touch ~/workspace/makefun/config/ or any keypair/credentials file, print any API key or private key, or use Git LFS. If ffmpeg rendering is too slow, reduce to 720x1280 render with lanczos upscale (already the plan) and/or 24 fps — do not drop below 30 s duration.
+
+When done, end your reply with your agent_id, the repo URL, the commit SHA, video duration/resolution/codecs, keyframes.jpg dimensions and size, and a note that the parent still needs to attach your usage rows and bundle/submit.
